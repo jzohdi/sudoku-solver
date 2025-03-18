@@ -1,10 +1,63 @@
 #define _GNU_SOURCE
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include "sudoku.h"
 #include "queue.h"
+
+int solve_board(Domains *board_domains, Arcs *arc_rules)
+{
+    Domains *solved_domains = backtracking_search(board_domains, arc_rules);
+
+    free_squares(SQUARES);
+    free_arcs(arc_rules);
+    free_domain_keys(board_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
+
+    if (solved_domains != NULL)
+    {
+        printf("solved with Back Tracking Search:\n");
+
+        print_solved_domains(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
+        free_domain_keys(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
+        free(solved_domains);
+
+        printf("\n");
+        return VALID;
+    }
+
+    printf("Board given is not valid.\n");
+    return INVALID;
+}
+
+int solve(char *line)
+{
+    int numArgs = 3; // Number of arguments (not counting the NULL terminator)
+    // Allocate an array of pointers (one extra for the NULL terminator)
+    char *argv[] = {"program", "line", "000000000302540000050301070000000004409006005023054790000000050700810000080060009"};
+    /*=command line args=*/
+    Command_Line_Args args;
+    Squares_Row sq_row;
+    Sudoku_Board start_board;
+    Domains board_domains;
+    Arcs arc_rules;
+
+    args.ac3 = NO_MODE;
+    start_board.cmd = &args;
+    argv[2] = line;
+    init_empty_board(&start_board);
+    set_args(&start_board, argv, 3);
+    initialize_squares(&sq_row);
+    initialize_domains(&start_board, &board_domains, &sq_row);
+    initialize_arcs(&arc_rules, &sq_row);
+
+    AC3(&board_domains, &arc_rules);
+
+    int result = solve_board(&board_domains, &arc_rules);
+
+    return result;
+}
 
 int main(int argc, char *argv[])
 {
@@ -21,7 +74,6 @@ int main(int argc, char *argv[])
     Squares_Row sq_row;
     Sudoku_Board start_board;
     Domains board_domains;
-    Domains *solved_domains;
     Arcs arc_rules;
     int file_desc;
 
@@ -181,26 +233,7 @@ int main(int argc, char *argv[])
         printf("\n");
     }
 
-    solved_domains = backtracking_search(&board_domains, &arc_rules);
-
-    free_squares(SQUARES);
-    free_arcs(&arc_rules);
-    free_domain_keys(&board_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
-
-    if (solved_domains != NULL)
-    {
-        printf("solved with Back Tracking Search:\n");
-
-        print_solved_domains(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
-        free_domain_keys(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
-        free(solved_domains);
-
-        printf("\n");
-        return VALID;
-    }
-
-    printf("Board given is not valid.\n");
-    return INVALID;
+    return solve_board(&board_domains, &arc_rules);
 }
 /*================================================================================*/
 /*========================== HELPER FUNCTIONS ====================================*/

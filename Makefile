@@ -24,14 +24,14 @@ hashmaps.o: hashmaps.c hashmaps.h
 	$(CC) $(CFLAGS) -c hashmaps.c
 
 test:
-	driver.x < test01.input
-	driver.x < test02.input
-	driver.x < test03.input
+	./sudoku.x file < ./Tests/test01.input
+	./sudoku.x file < ./Tests/test02.input
+	./sudoku.x file < ./Tests/test03.input
 
 testdiff:
-	driver.x < test01.input | diff - test01.output
-	driver.x < test02.input | diff - test02.output
-	driver.x < test03.input | diff - test03.output
+	./sudoku.x file < ./Tests/test01.input | diff - test01.output
+	./sudoku.x file < ./Tests/test02.input | diff - test02.output
+	./sudoku.x file < ./Tests/test03.input | diff - test03.output
 
 clean:
-	rm -rf driver.x *.o
+	rm -rf sudoku.x *.o
