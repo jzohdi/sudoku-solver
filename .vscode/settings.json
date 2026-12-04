@@ -1,5 +1,7 @@
 {
     "files.associations": {
-        "queue.h": "c"
+        "queue.h": "c",
+        "fcntl.h": "c",
+        "sudoku.h": "c"
     }
 }

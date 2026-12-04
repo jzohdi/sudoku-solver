@@ -79,6 +79,7 @@ char* solve(char *line)
     {
         printf("solved with Back Tracking Search:\n");
         solved_domains_to_s(solved_domains, line);
+        print_solved_domains(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
         free_domain_keys(solved_domains, ROWS, ROWS_LEN, COLUMNS, COL_LEN);
         free(solved_domains);
 
